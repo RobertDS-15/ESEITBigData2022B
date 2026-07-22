@@ -9,34 +9,24 @@ import numpy as np
 import pandas as pd
 from dateutil.parser import parse
 
-# importar librerías del sistema
-import os
-from pathlib import Path #para traer las rutas
-
-#root_dir=Path(".").resolve()#.parent #Directorio_raiz
-bucket = 'gs://rcortes_bucket_llamadas123'
+from etl_utils import read_raw_data, save_processed_data
 
 def main(): #funcion principal
     filename ="llamadas123_agosto_2022.csv"
     #Leer el archivo llamadas 123
-    data = get_data(filename)
+    data = read_raw_data(filename)
     #Transformacion y Limpieza de los datos
     df_transformacion = get_transform(data)
     #
     #df_trans_localidad = get_localidad(df_transformacion)
     #TransGuarde el archivo nuevo y lo pegue en la carpeta processedformacion y Limpieza de los datos
-    save_data(df_transformacion, filename)
-
-
-def get_data(filename):   
-    data_dir = "raw" #directorio del archivo
-    filepath = os.path.join(bucket, "data", data_dir, filename)
-
-    print(filepath)
-
-    data = pd.read_csv(filepath, encoding='latin-1', sep=';') #leer el archivo en la ruta
-    #data.head() # mostrar la cabecera de la tabla
-    return data
+    save_processed_data(
+        df_transformacion,
+        filename,
+        prefix='eda_',
+        destination_table='espbigdataeseit2022_eda.llamadas_123',
+        if_exists='append',
+    )
 
 
 def get_transform(data):
@@ -133,17 +123,6 @@ def get_transform(data):
 
     df_transformacion['LOCALIDAD'] = df_transformacion['CODIGO_LOCALIDAD'].apply(lambda x: cat(x))
     return df_transformacion
-
-def save_data(df_transformacion, filename):
-    out_name = 'eda_' + filename
-    root_dir = Path(".").resolve()
-    out_path = os.path.join(bucket, 'data','processed', out_name)
-    print(out_path)
-    df_transformacion.to_csv(out_path)
-    
-    #GUARDAR la tabla en BigQuery
-    #df_transformacion.to_gbq(destination_table="espbigdataeseit2022_eda.llamadas_123_eda")
-    df_transformacion.to_gbq(destination_table='espbigdataeseit2022_eda.llamadas_123',  if_exists='append' )
 
 if __name__== '__main__':
     main()

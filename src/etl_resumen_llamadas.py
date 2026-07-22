@@ -3,16 +3,10 @@
 # 2. Extraer el resumen
 # 3. Guardar el resumen en formato .csv
 
-from dataclasses import dataclass
-from fileinput import filename
-from pkgutil import get_data
 import pandas as pd
-import os
-from pathlib import Path
 import logging
 
-#root_dir = Path(".").resolve()
-bucket = 'gs://rcortes_bucket_llamadas123'
+from etl_utils import read_raw_data, save_processed_data
 
 def main(): #funcion principal
     # Basic configuration for logging
@@ -26,27 +20,18 @@ def main(): #funcion principal
     
     filename = 'llamadas123_julio_2022.csv'
     # leer archivo
-    data = get_data(filename)
+    data = read_raw_data(filename)
     # extraer resumen
     df_resumen = get_summary(data)
     # guarde el resumen
-    save_data(df_resumen, filename)
-    
+    save_processed_data(
+        df_resumen,
+        filename,
+        prefix='resumen_',
+        destination_table="espbigdataeseit2022.llamadas_123",
+    )
+
     logging.info('DONE!!!')
-
-def save_data(df, filename):
-    out_name = 'resumen_' + filename
-    root_dir = Path(".").resolve()
-    out_path = os.path.join(bucket, 'data','processed', out_name)
-
-    #print(out_path)
-    df.to_csv(out_path)
-    
-    #GUARDAR la tabla en BigQuery
-    df.to_gbq(destination_table="espbigdataeseit2022.llamadas_123")
-    
-
-
 
 def get_summary(data):
     dict_resumen = dict()
@@ -61,20 +46,6 @@ def get_summary(data):
     df_resume.rename({0: 'Count'}, axis=1, inplace=True) #axis=1 es para qiue pandas se mueva por columnas no por filas
 
     return df_resume
-
-def get_data(filename):
-    logger = logging.getLogger('get_data') #Genero el logger de la funcion a ejecutar
-    
-    data_dir = "raw"
-    #root_dir=Path(".").resolve()#.parent
-    filepath = os.path.join(bucket, "data", data_dir, filename)
-    
-    logger.info(f'Reading file: {filepath}') #La informacion 
-
-    data = pd.read_csv(filepath, encoding='latin-1', sep=';') #leer el archivo en la ruta
-    
-    logger.info(f'La tabla contiene {data.shape[0]} filas y {data.shape[1]} columnas') # la tabla contiene tantas columna tantas filas 
-    return data
 
 if __name__== '__main__':
     main()
