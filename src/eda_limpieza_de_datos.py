@@ -11,7 +11,10 @@ from dateutil.parser import parse
 
 # importar librerías del sistema
 import os
+import logging
 from pathlib import Path #para traer las rutas
+
+logger = logging.getLogger(__name__)
 
 #root_dir=Path(".").resolve()#.parent #Directorio_raiz
 bucket = 'gs://rcortes_bucket_llamadas123'
@@ -72,13 +75,13 @@ def get_transform(data):
         str_fecha = data['RECEPCION'][i]
 
         try:
-            
             val_datetime = convertir_formato_fecha(str_fecha=str_fecha)
             lista_fechas.append(val_datetime)
-        except Exception as e:
-            #print(i, e)
+        except (ValueError, OverflowError, TypeError) as e:
+            logger.warning(
+                'No se pudo convertir la fecha en la fila %d (%r): %s',
+                i, str_fecha, e)
             lista_fechas.append(str_fecha)
-            continue
                 
     data['RECEPCION_CORREGIDA'] = lista_fechas
     data['RECEPCION_CORREGIDA'] = pd.to_datetime(data['RECEPCION_CORREGIDA'], errors='coerce')
@@ -129,7 +132,9 @@ def get_transform(data):
         if x == 19:
             return 'Ciudad Bolivar'
         if x == 20:
-            return 'Sumapaz'     
+            return 'Sumapaz'
+        logger.warning('Codigo de localidad no reconocido: %r', x)
+        return None
 
     df_transformacion['LOCALIDAD'] = df_transformacion['CODIGO_LOCALIDAD'].apply(lambda x: cat(x))
     return df_transformacion
