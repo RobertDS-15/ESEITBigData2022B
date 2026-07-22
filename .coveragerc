@@ -1,0 +1,10 @@
+[run]
+source = src
+omit =
+    */etl2/*
+    */etl_llamadas/*
+    */site-packages/*
+
+[report]
+exclude_lines =
+    if __name__ == .__main__.:
