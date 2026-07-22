@@ -1,0 +1,35 @@
+# Virtual environments
+etl2/
+etl_llamadas/
+src/etl2/
+src/etl_llamadas/
+.venv/
+venv/
+env/
+ENV/
+*/pyvenv.cfg
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Credentials / secrets (never commit)
+*.json
+!notebooks/*.ipynb
+*.pem
+*.key
+*.p12
+.env
+.env.*
+credentials*.json
+service-account*.json
+client_secret*.json
+
+# Logs
+data/logs/
+*.log
+
+# OS
+.DS_Store
